@@ -1,0 +1,200 @@
+<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PokerApp · Stůl</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1520;color:#f4f8fc;font:16px system-ui;margin:0 auto;padding:18px;max-width:760px}button,input{font:inherit;color:inherit;border:1px solid #334455;background:#1a2938;padding:11px 13px;border-radius:12px;min-height:46px;max-width:100%}button{cursor:pointer;touch-action:manipulation;font-weight:600}button:hover{border-color:#50eabb}button:disabled{opacity:.42;cursor:default}.primary,.on{background:#58ebbe;color:#062e28;border-color:transparent}.row,header,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}header{justify-content:space-between}b,.good{color:#58ebbe}small,label{display:block;color:#a8bed2;font-size:14px}h1,h2,p{margin:8px 0}h1{font-size:38px;letter-spacing:-1px}h2{font-size:21px;overflow-wrap:anywhere}section{border:1px solid #2c4154;background:#112130;border-radius:18px;padding:16px;margin:12px 0}section.hero{background:linear-gradient(125deg,#10443e,#132834)}#seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-bottom:16px}.seat{text-align:left;padding:14px;overflow-wrap:anywhere}.seat strong{font-size:24px;display:block;margin:6px 0}.dim{opacity:.65}.danger,#error{color:#ffac91}nav button{flex:1;font-size:14px;padding:9px 5px}input{width:100%;margin:6px 0 10px;font-size:18px;background:#0b1520}dialog{background:#101f2d;color:white;border:1px solid #355063;border-radius:20px;padding:18px;width:min(460px,95vw);max-height:92dvh}dialog::backdrop{background:#020a11c9}dialog header{margin:0}dialog header h2{flex:1}.chip{border:3px dashed #8ac4ff;border-radius:30px;font-size:15px}.chip:nth-child(2n){border-color:#6adbb6}.chip:nth-child(3n){border-color:#f6cb80}.row .primary{flex:1}#error{position:sticky;top:6px;background:#381d1c;z-index:5;padding:12px;border-radius:10px}#error:empty{display:none}#result{white-space:pre-line;overflow-wrap:anywhere}summary{cursor:pointer;color:#a8bed2}hr{border:0;border-top:1px solid #344556}button:active{transform:scale(.97)}
+</style>
+<div id="error" role="alert"></div>
+<header><b>♠ &nbsp; POKERAPP</b><small id="live">Připojuji…</small><button id="undo" disabled>↶ Vrátit</button></header>
+<main id="main"></main>
+<dialog id="modal"><header><h2 id="title"></h2><button onclick="closeBox()">✕</button></header><div id="body"></div><p class="danger" id="warning"></p></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), modal=$('modal'), stages=['Preflop','Flop','Turn','River'];
+const fmt=x=>x.toLocaleString('cs-CZ',{maximumFractionDigits:2}), sum=a=>a.reduce((x,y)=>x+y,0);
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const put=p=>sum(p.bets), active=p=>p.balance+put(p)>0, live=p=>active(p)&&!p.folded;
+const newBets=()=>[0,0,0,0], pot=t=>sum(t.players.map(put)), clone=t=>JSON.parse(JSON.stringify(t));
+const key=location.hash.slice(1).toLowerCase();
+let state,t,busy=false,polling=false,chosen=[],generation=0;
+// Close the active modal.
+function closeBox(){modal.close()}
+// Populate and show a modal dialog.
+function box(name,content){
+ $('title').textContent=name;$('body').innerHTML=content;$('warning').textContent='';
+ if(!modal.open)modal.showModal()
+}
+// Display validation feedback inside the modal.
+function bad(text){$('warning').textContent=text}
+// Send a single API request using the session key; time out rather than retrying writes.
+async function request(payload){
+ const r=await fetch('/api',{method:payload?'POST':'GET',headers:{'X-Key':key},body:payload,signal:AbortSignal.timeout(7000)});
+ const data=await r.json();if(!data.table)throw Error();return data
+}
+// Replace the client snapshot with server data and redraw when it changes.
+function receive(data){
+ const changed=!state||data.rev!==state.rev||data.bb!==state.bb||data.sb!==state.sb||data.ante!==state.ante;
+ state=data;t=data.table;$('error').textContent=data.error||'';$('live').textContent='● Připojeno';
+ if(changed)draw()
+}
+// Warn the operator about lost connectivity.
+function offline(){
+ $('live').textContent='Odpojeno';$('error').textContent='Spojení přerušeno. Zkontroluj Wi-Fi a odkaz. Před další akcí ověř poslední změnu.'
+}
+// Refresh only while no edit is pending; discard responses from stale generations.
+async function poll(){
+ if(busy||polling||modal.open)return;
+ polling=true;const g=generation;
+ try{const data=await request();if(g===generation&&!modal.open)receive(data)}
+ catch{if(g===generation)offline()}finally{polling=false}
+}
+// Publish one full snapshot with its revision and disable controls during the write.
+async function commit(next){
+ if(busy)return;
+ busy=true;generation++;closeBox();$('main').inert=true;$('undo').disabled=true;
+ try{receive(await request(state.rev+'\n'+(next==='undo'?next:JSON.stringify(next))))}
+ catch{offline();state=null;$('main').innerHTML=''}
+ finally{busy=false;$('main').inert=false;if(state)$('undo').disabled=!state.canUndo;else poll()}
+}
+$('undo').onclick=()=>{if(confirm('Vrátit poslední změnu u stolu?'))commit('undo')};
+// Determine whether a hand is already in progress.
+function running(){return !!(pot(t)||t.phase||t.players.some(p=>p.folded))}
+// Render the current snapshot and disable unavailable controls.
+function draw(){
+ const ps=t.players,n=ps.filter(active).length,avg=n?sum(ps.map(p=>p.paid))/n:0;
+ $('undo').disabled=!state.canUndo;
+ $('main').innerHTML=`<section class="hero"><small>HANDA #${t.hand} &nbsp; / &nbsp; ${stages[t.phase].toUpperCase()} &nbsp; · &nbsp; ${state.bb?fmt(state.sb)+' / '+fmt(state.bb)+(state.ante?' · BBA '+fmt(state.ante):''):'Přestávka'}</small>
+ <h1>Pot ${fmt(pot(t))}</h1>
+ <div>Hráči ${n}/${ps.length} &nbsp; · &nbsp; Buy-iny ${sum(ps.map(p=>p.buys))}</div>
+ <div>Průměr ${fmt(avg)} ${state.bb?' · '+fmt(avg/state.bb)+' BB':''}</div></section>
+ <nav>${stages.map((s,i)=>`<button class="${i===t.phase?'on':''}" onclick="stage(${i})" ${n<2?'disabled':''}>${s}</button>`).join('')}</nav>
+ <header><h2>Hráči</h2><button onclick="addSeat()" ${running()?'disabled':''}>+ Hráč</button></header>
+ ${!ps.length?'<p>Přidej hráče a počet jejich buy-inů. Blindy i ante zadávej ručně klepnutím na hráče.</p>':''}
+ <div id="seats">${ps.map((p,i)=>`<button class="seat ${live(p)?'':'dim'}" onclick="seat(${i})">${esc(p.name)}<small>${p.buys}× buy-in</small><strong>${fmt(p.balance)}</strong>
+ <b>${p.folded?'Fold':!active(p)?'Vyřazen':!p.balance?'All-in':stages[t.phase]+' '+fmt(p.bets[t.phase])}</b>
+ <small>V potu ${fmt(put(p))}</small>${!running()&&p.last?'<small>Minule '+(p.last>0?'+':'')+fmt(p.last)+'</small>':''}</button>`).join('')}</div>
+ <div class="row"><button class="primary" onclick="finish()" ${!pot(t)?'disabled':''}>Rozdělit pot · ${fmt(pot(t))}</button>
+ ${running()?'<button onclick="cancelHand()">Zrušit handu</button>':''}</div>
+ ${t.result?'<section id="result">'+esc(t.result)+'</section>':''}
+ <div class="row"><button onclick="chips()">Hodnoty žetonů</button><button onclick="resetTable()">Nový stůl</button></div>
+ <small>Nový buy-in = ${fmt(state.stack)}. Výši nastavíš na PC tlačítkem Stack. Nové hráče a další buy-iny zadávej mezi handami.</small>`
+}
+// Open a player-entry dialog.
+function addSeat(){
+ box('Nový hráč',`<label>Jméno<input id="name" maxlength="28" autocomplete="off"></label><label>Počet buy-inů<input id="count" type="number" min="1" max="9999" value="1"></label><p id="calc"></p><button class="primary" onclick="add()">Přidat hráče</button>`);
+ $('count').oninput=()=>{$('calc').textContent='Stack '+fmt(state.stack*Number($('count').value))};$('count').oninput();$('name').focus()
+}
+// Validate and record a new player.
+function add(){
+ const name=$('name').value.trim(),buys=Number($('count').value);
+ if(!name||t.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))return bad('Zadej jedinečné jméno.');
+ if(!Number.isInteger(buys)||buys<1||buys>9999||t.players.length>=60)return bad('Povoleno je 1 až 9 999 buy-inů a nejvýše 60 hráčů.');
+ const x=clone(t),paid=buys*state.stack;
+ x.players.push({name,buys,paid,balance:paid,bets:newBets(),last:0,folded:false});commit(x)
+}
+// Open the player controls for one table entry.
+function seat(i){
+ const p=t.players[i],can=live(p)&&p.balance>0&&t.players.filter(live).length>=2;
+ box(p.name,`<b>Stack ${fmt(p.balance)} · V potu ${fmt(put(p))}</b>
+ <section>${stages.map((s,j)=>s+' '+fmt(p.bets[j])).join(' · ')}</section>
+ ${can?`<label>${stages[t.phase]} · Kolik přidat ke sázce<input id="amount" inputmode="numeric" placeholder="0"></label>
+ <div class="row">${t.chips.map(c=>`<button class="chip" onclick="plus(${c})">+${fmt(c)}</button>`).join('')}</div>
+ <div class="row"><button onclick="amount(0)">Vynulovat</button><button onclick="amount(${p.balance})">All-in</button><button onclick="fold(${i})">Fold</button></div>
+ <p id="after"></p><button class="primary" onclick="bet(${i})">Potvrdit příhoz</button>`:'<small>Sázky jsou dostupné pro aktivního hráče, pokud ve hře zbývají alespoň dva hráči.</small>'}
+ ${!running()?`<hr><label>Další buy-iny<input id="extra" type="number" min="1" value="1"></label><button onclick="rebuy(${i})">Přidat buy-iny</button>`:''}`);
+ if(can)$('amount').oninput=()=>{$('after').textContent='Zbude '+fmt(p.balance-Number($('amount').value))}
+}
+// Set the amount input and update its displayed preview.
+function amount(n){$('amount').value=n||'';$('amount').oninput()}
+// Increment the amount input by a chip value.
+function plus(n){amount(Number($('amount').value)+n)}
+// Record a manually entered contribution against the selected street.
+function bet(i){
+ const x=clone(t),p=x.players[i],n=Number($('amount').value);
+ if(!Number.isSafeInteger(n)||n<=0||n>p.balance)return bad('Zadej kladný celý příhoz do výše stacku.');
+ p.balance-=n;p.bets[t.phase]+=n;commit(x)
+}
+// Register another chip purchase for a selected seat.
+function rebuy(i){
+ const x=clone(t),p=x.players[i],n=Number($('extra').value);
+ if(!Number.isInteger(n)||n<1||n+p.buys>9999)return bad('Zkontroluj počet buy-inů.');
+ p.buys+=n;p.paid+=n*state.stack;p.balance+=n*state.stack;commit(x)
+}
+// Mark a seat as folded in the editable snapshot.
+function fold(i){const x=clone(t);x.players[i].folded=true;commit(x)}
+// Set the manually selected street.
+function stage(i){if(i!==t.phase){const x=clone(t);x.phase=i;commit(x)}}
+// Open the chip-denomination editor.
+function chips(){
+ box('Hodnoty žetonů',`<label>Zadej až 12 hodnot oddělených mezerou<input id="chips" value="${t.chips.join(' ')}"></label><button class="primary" onclick="saveChips()">Uložit</button>`)
+}
+// Validate and store the configured denominations.
+function saveChips(){
+ const nums=[...new Set($('chips').value.trim().split(/[ ,;]+/).map(Number))].sort((a,b)=>a-b);
+ if(nums.length>12||nums.some(v=>!Number.isInteger(v)||v<1||v>2147483647))return bad('Použij 1 až 12 kladných celých hodnot.');
+ const x=clone(t);x.chips=nums;commit(x)
+}
+// Reset table state after confirmation.
+function resetTable(){
+ if(confirm('Vynulovat evidenci všech hráčů a handy? Časomíra zůstane beze změny.'))commit({players:[],phase:0,hand:1,result:'',chips:t.chips})
+}
+// Return contributions to their original balances and clear current hand flags.
+function cancelHand(){
+ if(!confirm('Vrátit všechny příhozy a zrušit handu?'))return;
+ const x=clone(t);x.players.forEach(p=>{p.balance+=put(p);p.bets=newBets();p.folded=false});x.phase=0;commit(x)
+}
+// Divide contributions at each cap. Folded players fund the pot but cannot win.
+// Create contribution tiers while excluding folded players from winner eligibility.
+function pots(ps){
+ const amounts=ps.map(put),ids=ps.map((_,i)=>i),out=[];
+ let prev=0;
+ for(const cap of [...new Set(amounts)].sort((a,b)=>a-b)){
+  if(!cap)continue;
+  const pay=ids.filter(i=>amounts[i]>=cap),refund=pay.length===1;
+  let eligible=refund?pay:pay.filter(i=>live(ps[i]));
+  const size=(cap-prev)*pay.length;prev=cap;
+  if(!refund&&ps.filter(live).length===1)eligible=ids.filter(i=>live(ps[i]));
+  const last=out.at(-1);
+  if(last&&!refund&&(!eligible.length||String(last.eligible)===String(eligible)))last.size+=size;
+  else out.push({eligible,size,refund})
+ }
+ return out
+}
+// Build the manual settlement review dialog.
+function finish(){
+ const parts=pots(t.players);
+ chosen=parts.map(p=>p.eligible.length===1?p.eligible.slice():[]);
+ box('Rozdělit pot',`<small>Vyber vítěze každého potu. Pro split označ více hráčů. Žetony navíc dostanou první označení. Před potvrzením zkontroluj částky.</small>`+parts.map((p,j)=>`<section><b>${p.refund?'Vrácení nedorovnané sázky':j?'Vedlejší pot '+j:'Hlavní pot'} · ${fmt(p.size)}</b><div class="row">${p.eligible.map(i=>`<button id="win${j}-${i}" onclick="choose(${j},${i})" ${p.eligible.length===1?'disabled class="on"':''}>${esc(t.players[i].name)}</button>`).join('')}</div><small id="share${j}"></small></section>`).join('')+'<button class="primary" onclick="settle()">Potvrdit a začít další handu</button>');
+ preview()
+}
+// Toggle the selected winner for one contribution tier.
+function choose(j,i){
+ const a=chosen[j],idx=a.indexOf(i);if(idx<0)a.push(i);else a.splice(idx,1);
+ $('win'+j+'-'+i).classList.toggle('on',idx<0);preview()
+}
+// Compute integer chip shares, assigning any remainder in selection order.
+function shares(size,a,table){
+ const min=table.chips?Math.min(...table.chips):1;
+ const unit=size%min===0?min:1;
+ const count=size/unit;
+ return a.map((id,k)=>[id,unit*(Math.floor(count/a.length)+(k<count%a.length?1:0))])
+}
+// Render the current settlement preview without modifying balances.
+function preview(){
+ pots(t.players).forEach((p,j)=>{$('share'+j).textContent=shares(p.size,chosen[j],t).map(([i,v])=>t.players[i].name+' +'+fmt(v)).join(' · ')||'Vyber vítěze'})
+}
+// Return a settled copy only if all shares reconcile with recorded contributions.
+function payout(table,choices){
+ const x=clone(table),parts=pots(x.players),won=x.players.map(()=>0);
+ parts.forEach((p,j)=>{
+  const a=choices[j];if(!a.length||a.some(i=>!p.eligible.includes(i)))throw Error();
+  shares(p.size,a,x).forEach(([i,v])=>won[i]+=v)
+ });
+ if(sum(won)!==pot(x))throw Error();
+ x.result='Handa #'+x.hand+' · Pot '+fmt(pot(x))+'\n'+won.map((v,i)=>v?x.players[i].name+' +'+fmt(v):'').filter(Boolean).join(' · ');
+ x.players.forEach((p,i)=>{p.last=won[i]-put(p);p.balance+=won[i];p.bets=newBets();p.folded=false});
+ x.phase=0;x.hand++;return x
+}
+// Validate selections and submit the settled snapshot.
+function settle(){try{commit(payout(t,chosen))}catch{bad('Vyber vítěze všech potů. Zkontroluj příhozy a foldy.')}}
+poll();setInterval(poll,1800)
+</script></html>

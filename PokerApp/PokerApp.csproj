@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup>
+<OutputType>WinExe</OutputType>
+<TargetFramework>net48</TargetFramework>
+<UseWPF>true</UseWPF>
+</PropertyGroup>
+<ItemGroup><Reference Include="System.Web.Extensions"/><EmbeddedResource Include="table.html" LogicalName="table.html"/><Compile Remove="Zaloha-*/**/*.cs" /></ItemGroup>
+</Project>

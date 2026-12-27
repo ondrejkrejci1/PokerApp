@@ -1,0 +1,42 @@
+﻿PokerApp 0.3 pro Windows
+
+1. Zavři předchozí verzi, rozbal ZIP mimo cílovou složku a spusť Instalovat.cmd.
+   Skript používá .NET Framework 4.8 a sestaví program ve složce
+   %LOCALAPPDATA%\Programs\PokerApp. Původní zdrojové soubory zálohuje.
+   Případně můžeš v rozbalené složce PokerApp spustit Spustit.cmd přímo.
+2. Na PC nastav přes Stack hodnotu jednoho buy-inu. Změny platí jen pro nové nákupy.
+3. Přes Stůl otevři ovládání v místním prohlížeči. Přidej každého hráče a zadej
+   počet jeho buy-inů včetně prvního. Přes Hodnoty žetonů zadej nominály.
+   Další nákupy přidáš přes profil hráče mezi handami, i po vyřazení.
+4. Mobil je volitelný. Na PC klikni na Mobil, vyber adresu domácí Wi-Fi
+   a zapni přístup. Případnou výzvu firewallu povol jen pro soukromou síť.
+   Otevři na mobilu ve stejné síti celou adresu včetně http://, portu a části
+   za #. Odkaz je tajný, umožňuje měnit celý stůl. HTTP není šifrované.
+   Nepoužívej veřejnou Wi-Fi ani přesměrování portů. Pokud spojení nefunguje,
+   zkontroluj síť pro hosty, izolaci zařízení a výběr adresy. Zavření dialogu
+   ponechá přístup zapnutý. Vypneš ho přes Mobil a Odpojit mobil.
+   Po novém zapnutí se odkaz změní. Použij aktuální Chrome, Edge nebo Safari.
+5. Na profilu zadávej jednotlivé přírůstky sázek. Například po SB 50
+   při dorovnání na 200 přidej jen 150. Blindy zapisuj ručně v Preflopu.
+   Check nepotřebuje záznam. Fázi měň nahoře. Sázky se nestrhávají automaticky.
+   Jde o ruční evidenci. Program nekontroluje pořadí tahů ani minimální raise.
+   Big Blind Ante na hodinách je informativní. Samostatné dead money aplikace
+   nerozlišuje, proto mohou být u kombinace BBA a all-inu poty nesprávné.
+6. Zvol Rozdělit pot. Každý pot má vlastní výběr vítězů. Klepni na více jmen
+   pro split. Nepokrytou část sázky dostane hráč zpět. Pro dělení se použije
+   nejnižší nastavená hodnota žetonu, pokud přesně dělí pot, jinak jednotka 1.
+   Žetony navíc připadnou prvním označeným. Zkontroluj náhled před potvrzením.
+   Na kartě hráče se pak zobrazí čistá změna stacku za poslední handu.
+7. Průměr = všechny vydané žetony / počet hráčů, kteří ještě nevypadli.
+   Hráči v all-inu se započítávají až do vyhodnocení. V potu se žetony neztrácejí.
+8. Vrátit obnoví až 50 posledních změn stolu do ukončení aplikace.
+   Zrušit handu vrací příhozy všem. Nový stůl vymaže hráče a ponechá hodnoty
+   žetonů. Reset na PC se týká pouze časomíry. Stav stolu se ukládá do
+   %LOCALAPPDATA%\PokerApp\table.json. Otevírej jen jednu instanci desktopové
+   aplikace. Při výpadku ověř poslední operaci před opakováním příhozu.
+
+Přesun na nový počítač
+Uložená data zůstávají mimo OneDrive. Pro přenos zavři PokerApp na obou počítačích.
+Ze složky %LOCALAPPDATA%\PokerApp na původním počítači zkopíruj soubory game.txt,
+stack.txt a table.json, pokud existují, do stejné složky na novém počítači.
+Před nahrazením stávajících dat si je zálohuj.

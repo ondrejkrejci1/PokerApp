@@ -1,0 +1,21 @@
+# Build and editor output
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.exe
+*.dll
+*.pdb
+# Local session data, backups, and private configuration
+game.txt
+stack.txt
+table.json
+*.tmp
+*.bak
+Zaloha-*/
+.env
+.env.*
+# OS files
+Thumbs.db
+.DS_Store
