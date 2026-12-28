@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poker · Čtení žetonů</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="chips.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Čtení žetonů ze záznamu</h1>
+    <label>Video z mobilu <input id="file" type="file" accept="video/*"></label>
+    <p id="status" role="status">Načti video z pevně umístěného mobilu.</p>
+    <div class="workspace">
+      <section aria-label="Video a snímky">
+        <video id="video" controls playsinline></video>
+        <div class="buttons">
+          <button data-frame="empty">Uložit prázdný stůl</button>
+          <button data-frame="before">Uložit stav před sázkou</button>
+          <button data-frame="after">Uložit stav po sázce</button>
+        </div>
+        <div id="frames"></div>
+        <canvas id="canvas" aria-label="Snímek pro označení oblastí a barev"></canvas>
+      </section>
+      <section aria-label="Kalibrace a výsledek">
+        <h2>Kalibrace hráče</h2>
+        <p>Na uloženém snímku vyznač oblast stacku a případně oblast sázky. Oblasti překresli při přechodu na jiné místo u stolu.</p>
+        <div class="buttons">
+          <button data-mode="stack">Vyznačit stack</button>
+          <button data-mode="bet">Vyznačit sázku</button>
+          <button id="clear-bet">Zrušit oblast sázky</button>
+        </div>
+        <div class="fields">
+          <label>Žetony ve vzorovém komínku <input id="sample-count" type="number" min="1" max="200" value="10"></label>
+          <label>Výška horní plochy v px <input id="cap" type="number" min="0" step="0.5" value="0"></label>
+        </div>
+        <button data-mode="sample">Označit obrys vzorového komínku</button>
+        <p id="geometry">Komínek zatím není změřený.</p>
+        <div class="fields">
+          <label>Hodnota barvy <input id="value" type="number" min="1" value="25" list="chip-values"><datalist id="chip-values"></datalist></label>
+          <label>Hranice změny pozadí <input id="threshold" type="number" min="10" max="200" value="55"></label>
+        </div>
+        <button data-mode="color">Odebrat barvu kliknutím na hranu žetonu</button>
+        <div id="palette"></div>
+        <h2>Kontrola sázky</h2>
+        <div class="fields">
+          <label>Potvrzený stack před sázkou <input id="known" type="number" min="0" placeholder="Nepovinné"></label>
+          <label>Částka k ověření <input id="expected" type="number" min="0" placeholder="Nepovinné"></label>
+        </div>
+        <button id="analyze">Vyhodnotit snímky</button>
+        <div id="result" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -19,3 +19,14 @@ Zaloha-*/
 # OS files
 Thumbs.db
 .DS_Store
+# Private camera material and table calibration
+PokerApp-mapa.json
+recordings/
+*.mp4
+*.mov
+*.webm
+*.avi
+*.mkv
+*.pfx
+*.pem
+*.key

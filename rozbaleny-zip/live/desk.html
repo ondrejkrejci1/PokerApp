@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PokerApp · Připojení mobilu</title>
+<link rel="stylesheet" href="/live/desk.css">
+<script defer src="/live/qr.js"></script>
+<script defer src="/live/rtc.js"></script>
+<script defer src="/video/chips.js"></script>
+<script defer src="/live/tracker.js"></script>
+<script defer src="/live/desk.js"></script>
+</head>
+<body>
+<header><h1 id="heading">PokerApp · Kamera stolu</h1><a id="table" target="_blank" rel="noreferrer">Otevřít stůl ↗</a></header>
+<div class="row"><span id="network" role="status">Připojuji se k aplikaci…</span><strong id="ready" hidden></strong></div>
+<main>
+<div>
+<section id="pairing">
+<canvas id="qr" aria-label="QR kód pro připojení mobilu"></canvas>
+<div><h2 id="purpose">Připojení kamery</h2>
+<p id="hint">Na mobilu ve stejné Wi-Fi naskenuj QR kód a spusť kameru. Adresu ověř podle okna Kamera na PC. Mobil může požádat o potvrzení místního certifikátu.</p>
+<code id="address"></code></div>
+</section>
+<div id="monitor" hidden>
+<section class="screen">
+<video id="video" muted autoplay playsinline></video>
+<canvas id="overlay"></canvas>
+</section>
+<div class="row"><button id="reconnect">Obnovit spojení</button><button id="stop">Odpojit obraz</button></div>
+<section>
+<h2 id="summary">Čekám na stůl</h2>
+<div id="players"></div>
+<p id="status" role="status">Nejdřív namapuj stůl.</p>
+<div class="row"><button id="run" class="primary">Spustit automatický zápis</button><button id="undo">Vrátit poslední změnu</button></div>
+<p id="alert" role="alert"></p>
+<ol id="events"></ol>
+</section>
+</div>
+</div>
+<section id="settings" hidden>
+<h2>Mapa před hrou</h2>
+<p>Po dokončení mapy uvidíš měření i při pozastaveném zápisu. Červené rámečky ukazují, co brání přečtení stacku.</p>
+<p>Pevně umísti mobil. Přidej hráče ve Stole a ulož obraz prázdné hrací plochy ještě před rozložením žetonů.</p>
+<button id="empty">Uložit prázdný stůl</button>
+<p id="emptyState">Pozadí chybí.</p>
+<div class="row"><button id="loadMap">Načíst mapu</button><button id="saveMap">Uložit mapu</button></div>
+<input hidden type="file" id="mapFile" accept=".json">
+<small id="mapStatus" role="status"></small>
+<h3>Oblasti</h3>
+<p>Táhni v obraze kolem míst, kde žetony běžně leží. Zahrň všechny sázky do společné oblasti. Okolo komínků nech okraj.</p>
+<div id="regions" class="row"></div>
+<label><input type="checkbox" id="folds"> Sledovat i odhozy karet</label>
+<p id="foldHint" hidden>Označ místo odhozu a karty každého hráče. Kliknutím na rub odeber jeho převládající barvu.</p>
+<h3>Žetony</h3>
+<p>Vyber hodnotu a klikni na odpovídající barvu. U každé hodnoty můžeš přidat více vzorků ze světla i ze stínu.</p>
+<div class="row"><select id="denom" aria-label="Hodnota žetonu"></select><button id="color">Odebrat barvu hrany</button></div>
+<div id="palette" class="row"></div>
+<h3>Startovní sada</h3>
+<p>Pro stejné startovní stacky s jedním komínkem od každé barvy. Do polí zadej počty žetonů na hráče. Nech všechny komínky viditelné.</p>
+<div id="setCounts" class="row"></div>
+<p id="setTotal"></p>
+<button id="fit" class="primary">Změřit sadu u všech hráčů</button>
+<p id="fitResult" role="status"></p>
+<details>
+<summary>Ruční kalibrace podle jednoho komínku</summary>
+<p>Označením vzoru přepneš z kalibrace celé sady na ruční režim.</p>
+<p>Označ těsně celý vzorový komínek včetně horní plochy. Při různé vzdálenosti od kamery přidej místní vzory.</p>
+<div class="row"><label>Počet ve vzoru<input type="number" id="count" value="10" min="1" max="200"></label>
+<label>Horní elipsa v px<input type="number" id="cap" value="0" min="0"></label></div>
+<div class="row"><select id="scale"></select><button id="sample">Označit vzor</button></div>
+<small id="shape"></small>
+</details>
+<label>Práh odlišení od pozadí <input type="number" id="threshold" min="10" max="200" value="55"></label>
+<p id="guide"></p>
+</section>
+</main>
+</body></html>

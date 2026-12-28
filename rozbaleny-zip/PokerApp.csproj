@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup>
+<OutputType>WinExe</OutputType>
+<TargetFramework>net48</TargetFramework>
+<UseWPF>true</UseWPF>
+</PropertyGroup>
+<ItemGroup>
+  <Reference Include="System.Web.Extensions"/>
+  <EmbeddedResource Include="table.html" LogicalName="table.html"/>
+  <EmbeddedResource Include="live/desk.html" LogicalName="live/desk.html"/>
+  <EmbeddedResource Include="live/phone.html" LogicalName="live/phone.html"/>
+  <EmbeddedResource Include="live/desk.css" LogicalName="live/desk.css"/>
+  <EmbeddedResource Include="live/desk.js" LogicalName="live/desk.js"/>
+  <EmbeddedResource Include="live/tracker.js" LogicalName="live/tracker.js"/>
+  <EmbeddedResource Include="live/rtc.js" LogicalName="live/rtc.js"/>
+  <EmbeddedResource Include="live/qr.js" LogicalName="live/qr.js"/>
+  <EmbeddedResource Include="video/index.html" LogicalName="video/index.html"/>
+  <EmbeddedResource Include="video/app.js" LogicalName="video/app.js"/>
+  <EmbeddedResource Include="video/chips.js" LogicalName="video/chips.js"/>
+  <EmbeddedResource Include="video/style.css" LogicalName="video/style.css"/>
+  <Compile Remove="Zaloha-*/**/*.cs"/>
+</ItemGroup>
+</Project>

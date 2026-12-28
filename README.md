@@ -1,58 +1,37 @@
-# PokerApp
+# PokerApp 0.5.3
 
-A Windows desktop tournament clock and manual tabletop chip ledger built in C# and WPF. A browser companion can display the ledger and accept operator input locally. The current interface is Czech; this repository provides English technical documentation.
+[Vývojový deník](DENIK.md) · [Plán 13 etap](PLAN.md) · [Cíle a ověření u stolu](CILE.md)
 
-**Status:** early development (based on v0.3). This is a local bookkeeping tool for tabletop chips, not an online wagering platform or a payment processor. No real-money services or online game accounts are integrated.
+Vyvíjíme pro domácí turnaje 2–8 hráčů s jedním mobilem. Hráči mají hrát přirozeně. Rozsah je vývojový cíl, fyzické ověření teprve proběhne.
 
-## Highlights
+**Pozor na verzi.** Kořenový soubor `Instalovat.cmd`, složka `PokerApp` a původní dokumentace v `docs` patří ke [starší verzi 0.3](README-0.3.md). Pro vývojovou verzi 0.5.3 použij postup níže.
 
-- Configurable level durations, pauses, and blind display with a stopwatch-based countdown.
-- Starting chip stack configuration and persistent local snapshots.
-- Manual player/chip bookkeeping, session history buffers, and a browser companion.
-- Optional browser access on a trusted private network, disabled until explicitly enabled.
+Hlavní aplikace je ve složce `rozbaleny-zip`. Po sestavení spusť `PokerApp.exe`. Po změně zdrojů použij `Spustit.cmd`, který aplikaci sestaví a otevře. Pro sestavení bez otevření použij `Spustit.cmd --build-only`.
 
-## Getting started
+- **Stůl** otevře evidenci hráčů, sázek a potů v prohlížeči na počítači.
+- **Mobil** zpřístupní ovládání stolu v domácí síti. QR kód v tomto okně dává právo měnit hru.
+- **Kamera** otevře samostatný QR kód pro živý přenos z telefonu a mapování stolu na PC.
+- **Stůl → hráč → Ověřit z videa** otevře čtení žetonů z uloženého záznamu. Jednoznačný výsledek můžeš převzít jako návrh příhozu. Zápis nastane po potvrzení v detailu hráče. [Návod ke kalibraci](rozbaleny-zip/video/README.md)
 
-Requirements: Windows, .NET Framework 4.8, and a modern browser for the companion page.
+## Živá kamera
 
-1. Extract the repository ZIP or clone the repository.
-2. Run `PokerApp\Spustit.cmd` from the extracted folder to compile and launch in place. Close an existing instance first.
-3. Alternatively run `Instalovat.cmd`. The installer copies sources to `%LOCALAPPDATA%\Programs\PokerApp`. It accepts an optional destination path as its first argument. Existing application files are copied to a backup directory before replacement. The installer does not migrate or overwrite the session data directory.
+1. Ve **Stole** přidej hráče a nastav hodnoty žetonů. Startovní stack každého hráče musí sedět s fyzickým stavem před první sázkou.
+2. Připoj PC a mobil ke stejné soukromé Wi-Fi. Na PC v okně **Kamera** vyber adresu počítače a stiskni **Zapnout a zobrazit QR kód**. Při dotazu Windows povol připojení v soukromé síti. Okno s adresou můžeš zavřít. Pro ukončení přístupu vyber **Kamera → Odpojit**.
+3. Naskenuj kód z monitoru mobilem, ověř adresu podle okna na počítači a otevři ji v prohlížeči. PokerApp vytváří místní HTTPS certifikát. Pokud ho mobil odmítne nebo nezpřístupní kameru, přenos přes tento prohlížeč nebude fungovat. Stiskni **Spustit kameru** a povol přístup. Mobil ponech odemknutý na stránce přenosu. Obraz se přenáší přímo přes WebRTC bez zvuku a bez záznamu na disk.
+4. Upevni mobil šikmo, aby zachytil boční vrstvy komínků. Nech obraz ustálit a klikni na **Uložit prázdný stůl**. Tím zahájíš nové mapování. Připrav hráčům stacky. Tažením vyznač společnou oblast všech sázek a potu a potom celý prostor pro stack každého hráče. Zóny se nesmějí překrývat. Nech u žetonů okraj. Hráči mohou sázet na různá místa uvnitř společné oblasti.
+5. Pokud máš uloženou mapu, po zachycení prázdné plochy použij **Načíst mapu**. Soubor `Stul-4-hraci.json` obsahuje odhad poloh a vzorky barev podle dodaného snímku. Počítá se záběrem na výšku 1080 × 1920 a hráči 1, 2, 3, 4 v tomto pořadí. Ověř rámečky a případně je překresli. Při ručním nastavení pro každou hodnotu vyber **Odebrat barvu hrany** a klikni na boční vrstvu. Přes **Uložit mapu** můžeš oblasti a barvy uložit do souboru.
+6. Volitelně zapni **Sledovat i odhozy karet**. Označ místa, kde hráčům leží karty, odhazovací prostor a barvu rubu. Aplikace sleduje zmizení viditelného rubu u jednoho hráče a jeho přírůstek v odhozu. Nečte hodnoty karet. Zakryté karty nebo odhození na již plný balíček mohou vést k vynechanému či chybnému foldu.
+7. Při stejných startovních sadách rozlož u každého hráče jeden viditelný komínek od každé hodnoty. V části **Startovní sada** ověř počty žetonů. Pro 8 000 je předvyplněno 10 × 50, 10 × 100, 5 × 500 a 4 × 1 000. Stiskni **Změřit sadu u všech hráčů** před první sázkou. Měření používá zadané počty jako výchozí hodnoty a z rozdílů výšek odhaduje velikost vrstvy u každého hráče. Různobarevné sousedící komínky rozlišuje podle barev. Smíšený komínek nebo několik dotýkajících se komínků stejné barvy může vést k chybnému odečtu. Pro odlišné startovní sestavy můžeš použít ruční kalibraci jedním komínkem se známým počtem žetonů a výškou horní elipsy v pixelech.
+8. Spusť **automatický zápis** před blindy. Počkej na zelené potvrzení připravenosti. Nech na PC viditelnou stránku kamery. Pokud ji skryješ, zápis se pozastaví. Při posunutí mobilu zopakuj kalibraci.
 
-For development in Visual Studio, open `PokerApp/PokerApp.csproj` and install the .NET Framework 4.8 targeting pack and desktop development workload. Build and run the project. The WPF executable embeds `table.html` at build time.
+Při pozastaveném zápisu se po dokončení mapy automaticky zobrazuje náhled měření. Pokud vidíš **Obraz ?**, přečti si hlášení u hráče a zkontroluj červené rámečky. Číslo v pixelech označuje šířku obrysu, která neodpovídá vzoru. Při úpravě prahu, vzorů nebo barev sleduj výsledek přímo v náhledu. Nové uložení prázdného stolu smaže dosavadní mapu.
 
-## Controls
+Po kalibraci **Startovní sady** se jednotlivé hodnoty sledují zvlášť. Kamera porovnává výšku a barevnou plochu komínků s posledním potvrzeným stavem. Při příhozu ověřuje, které žetony v potu skutečně přibyly. Při rozjetém komínku zobrazí rozsah možných počtů a použije úbytek u hráče k upřesnění. Údaj **Obraz** ukazuje samostatný optický odhad. Historie zobrazuje zapsaný příhoz, rozpis žetonů a změnu zůstatku.
 
-| Key / UI | Purpose |
-| --- | --- |
-| Space | Start / pause the timer |
-| F11 / Esc | Enter or leave full screen |
-| Struktura | Edit the level structure |
-| Stack | Configure the starting chip value |
-| Stůl | Open the local browser companion |
-| Mobil | Explicitly enable or disable companion access over a private LAN |
-| Reset | Reset the clock |
+Příhoz se zapíše po čtyřech shodných odečtech při jednoznačném úbytku u jednoho hráče a odpovídajícím nárůstu v potu. Slité obrysy, ruce, karty ve společné oblasti, neviditelné žetony nebo několik rychlých akcí mohou rozpoznání zablokovat či zkreslit. Při chybě použij **Vrátit poslední změnu** nebo oprav evidenci ve **Stole**. Po opravě musí obraz opět souhlasit s evidencí.
 
-## Local data and security
+Přepínání fáze handy, checky a rozdělení potu zůstávají na obsluze ve **Stole**. Po přerušení přenosu použij **Obnovit spojení**, při vypnutí přístupu naskenuj nový QR kód.
 
-The application keeps state under `%LOCALAPPDATA%\PokerApp`, outside the installation folder. It uses `game.txt`, `stack.txt`, and `table.json`; back them up before upgrading or transferring machines. Run only one instance. See [SECURITY.md](SECURITY.md) for network limitations and safe handling of the generated URL. Never publicize or forward that URL.
+## Zdrojové soubory
 
-## Repository layout
-
-- `PokerApp/PokerApp.cs`: WPF shell, timer, configuration and clock persistence.
-- `PokerApp/Table.cs`: table model, validations, persistence, browser hosting.
-- `PokerApp/table.html`: embedded browser UI.
-- `docs/ARCHITECTURE.md`: design, data flow and persistence.
-- `docs/TESTING.md`: verification status and Windows smoke test.
-- `Navod.txt`: existing Czech user guide.
-- `tests/browser.test.cjs`: lightweight Node test of browser helper behavior.
-
-## Limitations
-
-Manual entries are only bookkeeping, not a rules engine. The client handles most operation-specific validation; the server validates ledger invariants and revisions, not all game rules. Big-blind ante display is informational and combined ante/all-in accounting is not fully supported. Review recorded amounts and outputs before confirming any action. Runtime behavior on Windows and mobile browsers requires local verification; see the testing guide.
-
-## Contributing
-
-Issues and focused pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and disclose limitations and test coverage. Never commit session data or secret URLs.
-
-Licensed under the [MIT License](LICENSE).
+Turnaj, startovní stack a evidence stolu používají dosavadní soubory v `%LOCALAPPDATA%\PokerApp`. Hlavní okno je v `PokerApp.cs`, evidence a lokální obsluha v `Table.cs` a obrazovka stolu v `table.html`. Složka `video` obsahuje výpočty a panel pro záznamy. Párování obsluhuje `Camera.cs` a živou kameru složka `live`. Testy spustíš ze složky `rozbaleny-zip` příkazem `node --test table.test.js video/chips.test.js live/tracker.test.js`.

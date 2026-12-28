@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:16px/1.45 system-ui;color:#ecf5ff;background:#0b1520}
+body{max-width:1520px;margin:auto;padding:1.2rem}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,365px);gap:1rem;align-items:start}
+section{padding:1rem;border:1px solid #2c4154;border-radius:16px;background:#112130;margin-bottom:1rem}
+h1,h2,h3,p{margin:0 0 .75rem}
+h1{font-size:1.55rem}h2{font-size:1.2rem}h3{margin-top:1.25rem}
+a,#network,#guide,#status{color:#58ebbe}
+#alert{color:#ffb298}
+header,.row,#pairing{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-bottom:.75rem}
+header{justify-content:space-between}
+#pairing div{flex:1;min-width:225px}
+#qr{width:min(245px,100%);height:auto;image-rendering:pixelated}
+code{overflow-wrap:anywhere}
+button,select,input{font:inherit;background:#203449;color:inherit;padding:.45rem .65rem;border:1px solid #405872;border-radius:10px;max-width:100%}
+button{cursor:pointer;font-weight:600}
+button:hover,button.marked{border-color:#58ebbe}
+button.primary,button.selected{background:#58ebbe;color:#062e28}
+button:disabled{opacity:.5;cursor:default}
+input[type=number]{display:block;width:8rem;margin-top:.25rem}
+#settings p,label,small{font-size:.92rem;color:#adc2d8}
+#settings small{display:block;margin-bottom:.8rem}
+.screen{position:relative;padding:0;overflow:hidden;background:#050d15}
+video{display:block;width:100%;min-height:1px}
+#overlay{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#players{display:grid;gap:.4rem;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:1rem}
+#players div{background:#1b3043;padding:.65rem;border-radius:10px;overflow-wrap:anywhere}
+#players strong{display:block;font-size:1.3rem}
+#players small{display:block;color:#ffbd9f;margin-top:.4rem}
+#setCounts label{flex:1;min-width:60px}
+#setCounts input{width:100%;padding:.4rem}
+#settings #fitResult{color:#ffd380;margin-top:.6rem}
+#settings #setTotal{color:#58ebbe}
+summary{cursor:pointer;margin-bottom:.75rem}
+#events{padding-left:1.5rem;color:#abc3d8}
+[hidden]{display:none!important}
+@media(max-width:850px){main{grid-template-columns:1fr}}
