@@ -166,7 +166,7 @@ class TableHost {
         }else if(IPAddress.IsLoopback(ip)){
             videoAssets.Add("/camera",ReadResource("live/desk.html"));
             videoAssets.Add("/control",ReadResource("live/desk.html"));
-            foreach(string name in new[]{"desk.js","tracker.js","rtc.js","qr.js","desk.css"})
+            foreach(string name in new[]{"desk.js","tracker.js","rtc.js","qr.js","desk.css","mount.html"})
                 videoAssets.Add("/live/"+name,ReadResource("live/"+name));
             foreach(string name in new[]{"index.html","style.css","chips.js","app.js"})
                 videoAssets.Add("/video/"+name,ReadResource("video/"+name));

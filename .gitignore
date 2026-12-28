@@ -21,6 +21,7 @@ Thumbs.db
 .DS_Store
 # Private camera material and table calibration
 PokerApp-mapa.json
+T00-drzak*.json
 recordings/
 *.mp4
 *.mov

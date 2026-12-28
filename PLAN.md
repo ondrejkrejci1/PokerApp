@@ -35,6 +35,10 @@ Etapy se mohou překrývat. Stav a výsledky průběžně zaznamenáváme v den�
 | 11 · Chyby | Ověříme zakrytí, posun kamery a výpadek sítě. Nejistá částka se nesmí vydávat za ověřenou. |
 | 12 · Použitelnost | Při dalším setkání si skupiny samy znovu zapnou a využijí plný režim. |
 
+## T00 · Uchycení telefonu před pilotem
+
+Na stejném rameni s vytištěným držákem vyzkoušíme podle jeho dosahu kolmý, šikmý a boční pohled. U každého použijeme [stejný postup](README.md#t00--porovnání-poloh-držáku). Změříme tři komínky, zkontrolujeme okraje záběru, viditelnost karet a otřesy. U nejlepších poloh měření zopakujeme po novém upevnění. Pokud v jiné části stolu chybí důležitá informace, zaznamenáme ji i při dobré čitelnosti vrstev. Kandidáta ověříme skutečnou hrou v T01.
+
 ## První fyzický test T01
 
 Čtyři hráči na stálých místech, jeden mobil, deset běžných rozdání bez jídla a pití na stole. Před začátkem pozorovatel zapíše verzi programu, tvar, rozměry a povrch stolu, použití podložky, polohu telefonu, světlo, barvy a hodnoty žetonů, přítomnost potisku a čas přípravy. Během hry sleduje každou akci, čas do správného zobrazení a potřebu zásahu. Hráče kvůli měření neusměrňuje.

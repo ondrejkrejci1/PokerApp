@@ -13,6 +13,14 @@ Hlavní aplikace je ve složce `rozbaleny-zip`. Po sestavení spusť `PokerApp.e
 - **Kamera** otevře samostatný QR kód pro živý přenos z telefonu a mapování stolu na PC.
 - **Stůl → hráč → Ověřit z videa** otevře čtení žetonů z uloženého záznamu. Jednoznačný výsledek můžeš převzít jako návrh příhozu. Zápis nastane po potvrzení v detailu hráče. [Návod ke kalibraci](rozbaleny-zip/video/README.md)
 
+## T00 · Porovnání poloh držáku
+
+Po sestavení spusť aplikaci, otevři **Kamera**, zapni přenos a připoj telefon podle kroků 2–3 níže. Na PC v prohlížeči zvol **Test držáku**. Nepotřebuješ přidávat hráče, mapovat stůl ani spouštět zápis. Pro kontrolu záběru a otřesů použij **Zpět ke kameře**. Při přepínání zůstávají měření v okně. Pokud přenos nefunguje, otevři na PC přímo [samostatný test](rozbaleny-zip/live/mount.html) v prohlížeči a načti fotky JPG nebo PNG.
+
+1. Připrav tři komínky po deseti stejných žetonech v různých vzdálenostech a rozdej karty na všechna zkoušená místa. Nech stejnou scénu i světlo. U každé polohy změř výšku objektivu od stolu, do popisu můžeš doplnit vzdálenost od hrany.
+2. Na každém záběru klikni uprostřed přední stěny komínku na horní okraj stěny a přímo pod ním na spodní okraj. Horní plochu nezapočítej. Neviditelnou vrstvu označ jako nečitelnou. Zkontroluj pokrytí, karty a otřesy při sázce. Samotná fotografie stabilitu neprokáže.
+3. Přidej měření do srovnání a zopakuj pro další polohu. Před zavřením stáhni JSON. Obsahuje i tvé poznámky, fotografie neobsahuje. Obraz se zpracovává v paměti. Při změně snímku se nedokončené měření zahodí.
+
 ## Živá kamera
 
 1. Ve **Stole** přidej hráče a nastav hodnoty žetonů. Startovní stack každého hráče musí sedět s fyzickým stavem před první sázkou.

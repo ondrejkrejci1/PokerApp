@@ -13,6 +13,7 @@ if not exist "%xaml%" set "xaml=%w%\System.Xaml.dll"
  /resource:video\chips.js,video/chips.js ^
  /resource:video\style.css,video/style.css ^
  /resource:live\desk.html,live/desk.html ^
+ /resource:live\mount.html,live/mount.html ^
  /resource:live\phone.html,live/phone.html ^
  /resource:live\desk.css,live/desk.css ^
  /resource:live\desk.js,live/desk.js ^

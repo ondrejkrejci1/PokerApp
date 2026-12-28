@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PokerApp · Test držáku</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1380px;padding:18px;background:#0b1520;color:#ecf5ff;font:16px/1.5 system-ui;color-scheme:dark}
+h1,h2,p{margin:0 0 12px}h1{font-size:26px}h2{font-size:18px}small,p,label{color:#bbcedf}b,#msg,strong{color:#68edc4}
+section,aside{padding:18px;border:1px solid #304658;border-radius:16px;background:#112130;margin:14px 0}
+main{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:14px}
+button,input,select,.file{font:inherit;padding:9px 13px;border-radius:9px;background:#22394c;color:white;border:1px solid #446077;max-width:100%}
+button,.file{cursor:pointer;font-weight:600}button:hover,.file:hover{border-color:#68edc4}
+.primary{background:#68edc4;color:#062e28}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}label{display:block;margin:8px 0}input[type=checkbox]{accent-color:#68edc4}
+#stage{background:#060d14;border-radius:10px;text-align:center;position:relative;min-height:180px;display:grid;place-items:center}
+#view{max-width:100%;max-height:62vh;cursor:crosshair;touch-action:manipulation}
+#lens{width:160px;height:160px;position:fixed;pointer-events:none;border:2px solid #68edc4;border-radius:50%}
+[hidden]{display:none!important}table{width:100%;white-space:nowrap;border-collapse:collapse;text-align:left}td,th{padding:9px;border-bottom:1px solid #304658}
+@media(max-width:850px){main{display:block}}
+</style>
+<h1>Test držáku <b>· T00</b></h1>
+<p>Rozlož tři komínky po 10 žetonech u sebe, uprostřed a na opačném konci stolu. Při změně polohy telefonu nech žetony, světlo i zoom stejné.</p>
+<div class="row"><button id="live" class="primary" hidden>Zachytit přenos</button>
+<label class="file">Otevřít fotku<input id="file" type="file" hidden accept="image/*"></label>
+<small id="source">Fotky zůstávají v tomto okně. Použij JPG nebo PNG.</small></div>
+<main>
+<section>
+<h2 id="msg" role="status">1 · Zvol snímek stolu</h2>
+<div id="stage"><span id="empty">Náhled snímku</span><canvas id="view" hidden></canvas></div>
+<canvas id="lens" width="160" height="160" hidden></canvas>
+<p>Na přední straně každého komínku klikni na horní a pak spodní okraj boční stěny přímo pod ním. Vynech horní plochu. Pokud hranu nevidíš, označ komínek jako nečitelný.</p>
+<div class="row"><button id="back" disabled>O krok zpět</button><button id="skip" disabled>Nečitelný</button><strong id="values"></strong></div>
+</section>
+<aside>
+<h2>2 · Poloha ramene</h2>
+<label>Pohled<br><select id="angle"><option>Kolmo shora</option><option>Šikmo</option><option>Z boku</option><option>Jiný</option></select></label>
+<label>Výška objektivu nad stolem (cm)<input id="height" type="number" min="1" max="999" placeholder="např. 75"></label>
+<label>Popis polohy (volitelné)<input id="note" maxlength="80" placeholder="např. u krátké hrany"></label>
+<h2>3 · Kontrola záběru</h2>
+<label><input id="coverage" type="checkbox"> Vidím všechna místa i pot</label>
+<label><input id="cards" type="checkbox"> Rozeznám karty u všech míst</label>
+<label><input id="stable" type="checkbox"> Po běžné sázce se obraz netřese</label>
+<button id="save" class="primary" disabled>Přidat do srovnání</button>
+<p><small>Pro uložení dokonči tři měření a zadej výšku. Nezaškrtnuté podmínky zůstanou nepotvrzené.</small></p>
+</aside>
+</main>
+<section style="overflow:auto">
+<div class="row"><h2>Porovnání poloh</h2><button id="download" disabled>Uložit výsledky JSON</button></div>
+<p id="result" role="status">Vyzkoušej alespoň dvě polohy. Před zavřením ulož výsledky.</p>
+<table><thead><tr><th>Poloha</th><th>Zdroj</th><th>Blízko / střed / daleko</th><th>Minimum</th><th>Chybí potvrdit</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+<small>Hodnoty udávají průměrnou výšku jedné vrstvy v pixelech přepočtenou na delší stranu 1920 px. Nula značí nečitelný komínek. Větší minimum pomáhá rozlišit vrstvy, samo o sobě nezaručuje přesné počítání. Porovnávej stejný zdroj obrazu.</small>
+</section>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const view=el("view"), ctx=view.getContext("2d"), lens=el("lens"), zoom=lens.getContext("2d");
+const labels=["Blízko","Střed","Daleko"], checks=["coverage","cards","stable"];
+const frame=document.createElement("canvas"), rows=[], steps=[];
+let point=null, source="", generation=0;
+function layer(a,b,w,h){
+  return Math.hypot(a.x-b.x,a.y-b.y)*1920/Math.max(w,h)/10;
+}
+function draw(){
+  ctx.drawImage(frame,0,0);
+  ctx.strokeStyle="#58ffcb";
+  ctx.lineWidth=Math.max(frame.width,frame.height)/550;
+  for(const s of steps)if(s){
+    ctx.beginPath();ctx.moveTo(s.a.x,s.a.y);ctx.lineTo(s.b.x,s.b.y);ctx.stroke();
+  }
+  if(point){ctx.fillStyle="#ffca67";ctx.beginPath();ctx.arc(point.x,point.y,ctx.lineWidth*1.5,0,7);ctx.fill()}
+  el("msg").textContent=steps.length===3?"Měření hotovo · zkontroluj polohu a záběr":
+    labels[steps.length]+" · "+(point?"spodní":"horní")+" okraj boční stěny";
+  el("values").textContent=steps.map(s=>s?s.px.toFixed(2):"—").join(" / ");
+  el("back").disabled=!steps.length&&!point;
+  el("skip").disabled=steps.length===3;
+  el("save").disabled=steps.length!==3;
+}
+function load(image,w,h,name){
+  const k=Math.min(1,4096/Math.max(w,h));
+  frame.width=view.width=Math.round(w*k);frame.height=view.height=Math.round(h*k);
+  frame.getContext("2d").drawImage(image,0,0,frame.width,frame.height);
+  source=name;el("source").textContent=name+" · "+w+" × "+h;
+  steps.length=0;point=null;view.hidden=false;el("empty").hidden=true;
+  checks.forEach(id=>el(id).checked=false);
+  draw();
+}
+el("file").onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  const id=++generation, url=URL.createObjectURL(file), image=new Image();
+  try{image.src=url;await image.decode();if(id===generation)load(image,image.naturalWidth,image.naturalHeight,"Foto")}
+  catch{alert("Snímek nelze otevřít. Zkus JPG nebo PNG.")}
+  finally{URL.revokeObjectURL(url);e.target.value=""}
+};
+el("live").hidden=parent===window;
+el("live").onclick=async()=>{
+  const v=parent.document.getElementById("video"), time=v.currentTime, id=++generation;
+  await new Promise(resolve=>setTimeout(resolve,400));
+  if(id!==generation)return;
+  if(!v.videoWidth||v.readyState<2||v.currentTime<=time)return alert("Chybí čerstvý obraz. Vrať se ke kameře a ověř přenos.");
+  load(v,v.videoWidth,v.videoHeight,"Přenos");
+};
+function coords(e){
+  const r=view.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*view.width/r.width,y:(e.clientY-r.top)*view.height/r.height};
+}
+view.onpointermove=e=>{
+  const p=coords(e), size=64;
+  lens.hidden=false;lens.style.left=(e.clientX>190?e.clientX-180:e.clientX+18)+"px";
+  lens.style.top=Math.max(0,Math.min(innerHeight-164,e.clientY-80))+"px";
+  zoom.fillStyle="#061018";zoom.fillRect(0,0,160,160);
+  zoom.drawImage(view,p.x-size/2,p.y-size/2,size,size,0,0,160,160);
+  zoom.fillStyle="#ffba45";zoom.fillRect(70,80,21,1);zoom.fillRect(80,70,1,21);
+};
+view.onpointerleave=()=>lens.hidden=true;
+view.onclick=e=>{
+  if(steps.length===3)return;
+  const b=coords(e);
+  if(!point)point=b;
+  else{steps.push({a:point,b,px:layer(point,b,view.width,view.height)});point=null}
+  draw();
+};
+el("skip").onclick=()=>{steps.push(null);point=null;draw()};
+el("back").onclick=()=>{point=point?null:steps.pop()?.a||null;draw()};
+function render(){
+  el("rows").replaceChildren();
+  rows.forEach((r,i)=>{
+    const tr=el("rows").insertRow();
+    for(const text of [r.position+" · "+r.cm+" cm "+r.note,r.source,r.layers.join(" / "),r.min,r.missing.join(", ")||"Vše splněno"])tr.insertCell().textContent=text;
+    const del=document.createElement("button");del.textContent="Odebrat";
+    del.onclick=()=>{rows.splice(i,1);render()};tr.insertCell().append(del);
+  });
+  el("download").disabled=!rows.length;
+  const valid=rows.filter(r=>!r.missing.length&&r.min>0);
+  const best=Math.max(...valid.map(r=>r.min));
+  el("result").textContent=rows.length<2?"Vyzkoušej alespoň dvě polohy. Před zavřením ulož výsledky.":
+    new Set(rows.map(r=>r.source)).size>1?"Zdroje se liší. Opakuj měření se stejným zdrojem.":
+    !valid.length?"Zatím žádná poloha nesplnila všechny podmínky.":
+    "Nejvyšší minimum při splnění všech podmínek má "+valid.filter(r=>r.min===best).map(r=>r.position+" "+r.cm+" cm "+r.note).join(", ")+" ("+best+" px).";
+}
+el("save").onclick=()=>{
+  const height=el("height");height.required=true;if(!height.reportValidity())return;
+  const layers=steps.map(s=>s?+s.px.toFixed(2):0);
+  rows.push({position:el("angle").value,cm:+height.value,note:el("note").value,source,
+    size:el("source").textContent,layers,min:Math.min(...layers),
+    missing:checks.map((id,i)=>el(id).checked?null:["záběr","karty","stabilita"][i]).filter(Boolean)});
+  render();el("save").disabled=true;
+  el("msg").textContent="Uloženo · pro další polohu vyber nový snímek";
+  el("height").value=el("note").value="";
+  el("back").disabled=true;
+};
+el("download").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({test:"T00",chips:10,longEdge:1920,rows},null,2)],{type:"application/json"}));
+  a.download="T00-drzak.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+</script>
+</html>

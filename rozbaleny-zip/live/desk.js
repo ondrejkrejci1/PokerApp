@@ -22,6 +22,15 @@ if (control) {
   $("hint").textContent = "Naskenuj kód na mobilu ve stejné domácí Wi-Fi. Kdo má tento odkaz, může měnit hru.";
 } else {
   $("monitor").hidden = $("settings").hidden = false;
+  const panel = $("mountPanel"), toggle = $("mountToggle");
+  toggle.hidden = false;
+  toggle.onclick = () => {
+    if (running || writing) return alert("Nejdřív pozastav automatický zápis.");
+    if (!panel.src) panel.src = "/live/mount.html";
+    panel.hidden = !panel.hidden;
+    document.querySelector("main").hidden = !panel.hidden;
+    toggle.textContent = panel.hidden ? "Test držáku" : "Zpět ke kameře";
+  };
 }
 
 function qr(url) {

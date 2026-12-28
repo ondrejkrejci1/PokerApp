@@ -8,6 +8,7 @@
   <Reference Include="System.Web.Extensions"/>
   <EmbeddedResource Include="table.html" LogicalName="table.html"/>
   <EmbeddedResource Include="live/desk.html" LogicalName="live/desk.html"/>
+  <EmbeddedResource Include="live/mount.html" LogicalName="live/mount.html"/>
   <EmbeddedResource Include="live/phone.html" LogicalName="live/phone.html"/>
   <EmbeddedResource Include="live/desk.css" LogicalName="live/desk.css"/>
   <EmbeddedResource Include="live/desk.js" LogicalName="live/desk.js"/>

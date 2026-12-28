@@ -2,6 +2,14 @@
 
 [Plán etap](PLAN.md) · [Kritéria úspěchu](CILE.md) · [Historie změn](https://github.com/ondrejkrejci1/PokerApp/commits/main/)
 
+## 28. 12. 2026 · Etapa 3 · Prototyp T00 na základě 0.5.3
+
+**Důvod a změny.** Před výběrem polohy ramene porovnáme skutečné snímky. V panelu kamery přibyl test držáku s lupou, ručním měřením tří komínků, kontrolou pokrytí a stability a exportem JSON bez obrazu. Samostatná stránka umí pracovat i s fotkami. Výsledek popisuje viditelnou výšku vrstev, přesnost rozpoznávání žetonů zatím neznáme.
+
+**Automatické ověření.** Prošlo 12 z 12 dosavadních testů, kontrola syntaxe desk.js a sestavení EXE včetně nové stránky. V Chromu na syntetickém obrazu prošlo porovnání dvou měření (2 a 4 px na vrstvu), volba vyššího minima a vrácení kroku. První kopírování sestavení selhalo kvůli šifrování souboru. Opakované sestavení a zápis EXE po bajtech uspěly.
+
+**Fyzické ověření a další krok.** Přenos z iPhonu 13 mini ani polohy vytištěného držáku jsme fyzicky neověřili. Zbývá provést T00, porovnat nejhorší viditelné místo a zopakovat nejlepší polohy po novém uchycení.
+
 ## 28. 12. 2026 · Etapa 0 · Prostředí a karty · 0.5.3
 
 **Rozhodnutí.** Domácí skupině má stačit běžný stůl libovolného tvaru bez povinné podložky. Hráči mají stálá místa. Hodnoty žetonů rozlišujeme podle jedinečných barev i bez potisku. Zpočátku necháme jídlo a pití mimo stůl.
