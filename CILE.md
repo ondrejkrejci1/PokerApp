@@ -6,6 +6,8 @@ Cílem jsou domácí skupiny 2–8 hráčů včetně těch, které přísně dod
 
 ## 1. Příprava turnaje
 
+Hráči si zvolí stálá místa u stolu libovolného tvaru. Pokerová podložka je volitelná. Pro každou hodnotu žetonů stačí jedna odlišná barva, takže příprava musí fungovat i se sadou bez potisku. Zpočátku necháme jídlo a pití mimo hrací plochu.
+
 Organizátor na PC vybere předvolbu nebo poslední turnaj. Na jednom přehledu vidí pořadí hráčů kolem stolu, prvního dealera, hodnoty a počty žetonů, startovní stack, blindy, délky levelů, ante a přestávky. Mění jen to, co se dnes liší. Aplikace spočítá stack ze sady a upozorní na nesrovnalosti před startem.
 
 Mobil se připojí naskenováním jediného QR kódu pro kameru a povolením přístupu. Organizátor jej upevní do pevné polohy. PC ukáže, co je v záběru, navrhne místa hráčů a přiřazení žetonů. Pokud něco chybí, poradí konkrétní krok, třeba „Posuň mobil výš, nevidím žetony u místa 3“. Po kontrole společného náhledu stačí spustit turnaj.
@@ -25,6 +27,7 @@ PC zůstává na jediné obrazovce čitelné z míst hráčů. Mobil po celou hr
 
 | Co hráče zajímá | Jak poznáme správné chování |
 |---|---|
+| Kdo má ještě karty a kolik jich je odkrytých na stole? | V první verzi (B) odpovídá přítomnost karet u každého místa i počet odkrytých společných karet skutečnosti. Zakrytí rukou nezpůsobí falešný fold. |
 | Kolik času zbývá a kolik se platí? | Odpočet, aktuální i příští blindy, ante a pauzy odpovídají struktuře. Změna levelu uprostřed rozdání zachová jeho původní blindy a ukáže nové pro další rozdání. |
 | Kdo rozdává a kdo platí blindy? | Mapa odpovídá pohledu na stůl. Po každé handě se správně označí dealer, malý a velký blind podle zvolených pravidel, včetně vyřazení a hry ve dvou. |
 | Kolik komu zbývá a kolik už vsadil? | U každého místa je zvlášť zbývající stack, sázka v aktuálním kole a celkový vklad do handy. Přeskládání vlastních žetonů částky nezmění. |
@@ -32,6 +35,8 @@ PC zůstává na jediné obrazovce čitelné z míst hráčů. Mobil po celou hr
 | Co se stane po dohrání handy? | Aplikace podle skutečného přesunu výhry aktualizuje stacky, uzavře poty a připraví další handu. Zvládne i rozdělenou výhru. Hráči nezadávají checky, fáze hry ani vítěze. |
 
 **Příklad pro kontrolu potů.** A vloží posledních 100, B a C po 250 a D po vkladu 50 zahodí. Hlavní pot je 350 pro A, B a C. O vedlejších 300 hrají B a C. Pokud A získá hlavní pot a B s C si vedlejší rozdělí, přibude jim postupně 350, 150 a 150. Ve hře zůstává všech 650 vsazených žetonových jednotek.
+
+Výhledově přidáme variantu D. Při showdownu aplikace vyhodnotí odkryté karty a určí vítěze jednotlivých potů. Pro úspěch varianty B stačí sledovat skutečnou výplatu bez vyhodnocování kombinací.
 
 ### Co dělat při nejistotě
 

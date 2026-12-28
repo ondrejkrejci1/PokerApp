@@ -6,6 +6,11 @@ Domácí skupina má odehrát pohodový turnaj. Skupina s přísnými pravidly m
 
 ## Podmínky pro všechny etapy
 
+- Podporujeme libovolný tvar stolu, s pokerovou podložkou i bez ní. Každý hráč má po dobu hry své místo. Poloha žetonů a karet se může měnit i v rámci jednoho rozdání.
+- Každý nominál má v dané sadě vlastní barvu. Při přípravě přiřadíme barvám hodnoty a při další hře nabídneme uloženou sadu. Číslice na žetonech nejsou potřeba.
+- Zpočátku hrajeme bez jídla a pití na stole. Toto dočasné omezení platí i pro první fyzické testy.
+- **Karty B · první verze.** Sledujeme přítomnost karet u jednotlivých míst a počet odkrytých společných karet. Nečteme jejich hodnoty ani barvy. Dočasné zakrytí rukou samo o sobě neznamená fold.
+- **Karty D · výhled.** Při showdownu rozpoznáme hodnoty a barvy odkrytých karet a podle pravidel určíme vítěze jednotlivých potů. Pokud chybí údaje potřebné k rozhodnutí, výsledek necháme otevřený.
 - Hráči mohou míchat a přerovnávat komínky, zakrýt je rukou, sázet různým tempem a používat běžná gesta. Každé čekání na kameru, povinné gesto či rovnání žetonů kvůli aplikaci je neúspěch testu autonomie.
 - Začínáme s jedním pevným mobilem. Druhou kameru zvažujeme až v krajním případě, když opakované pokusy z různých poloh doloží, že potřebná informace v jediném záběru chybí a nelze ji spolehlivě odvodit z průběhu hry. Před rozhodnutím zapíšeme konkrétní situace a výsledky do deníku.
 - Cíl je 2–8 hráčů. Po pilotu ve čtyřech ověříme samostatně hru ve dvou a v osmi, potom doplníme 3, 5, 6 a 7 míst. U každého počtu zaznamenáme úspěšnost a zásahy. Na 9 a 10 míst přejdeme až po splnění kritérií z dokumentu CILE.md v celém původním rozsahu.
@@ -32,7 +37,9 @@ Etapy se mohou překrývat. Stav a výsledky průběžně zaznamenáváme v den�
 
 ## První fyzický test T01
 
-Čtyři hráči, jeden mobil, deset běžných rozdání. Před začátkem pozorovatel zapíše verzi programu, rozměry stolu, polohu telefonu, světlo, typ žetonů a čas přípravy. Během hry sleduje každou akci, čas do správného zobrazení a potřebu zásahu. Hráče kvůli měření neusměrňuje.
+Čtyři hráči na stálých místech, jeden mobil, deset běžných rozdání bez jídla a pití na stole. Před začátkem pozorovatel zapíše verzi programu, tvar, rozměry a povrch stolu, použití podložky, polohu telefonu, světlo, barvy a hodnoty žetonů, přítomnost potisku a čas přípravy. Během hry sleduje každou akci, čas do správného zobrazení a potřebu zásahu. Hráče kvůli měření neusměrňuje.
+
+U karet zvlášť zaznamená rozdání, zakrytí rukou, skutečný odhoz a každou změnu počtu společných karet. Chybějící funkci označí jako nedostupnou. Při dalších bězích vystřídáme tvary a povrchy stolů a zahrneme obyčejný stůl bez podložky i sadu bez potisku.
 
 | Handa a akce | Skutečný stav | Stav na PC a prodleva | Nutný zásah | Možná příčina |
 |---|---|---|---|---|
